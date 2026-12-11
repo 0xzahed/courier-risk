@@ -1,0 +1,100 @@
+# @0xzahed/courier-risk
+
+[![npm](https://img.shields.io/npm/v/@0xzahed/courier-risk)](https://www.npmjs.com/package/@0xzahed/courier-risk) [![CI](https://github.com/0xzahed/courier-risk/actions/workflows/ci.yml/badge.svg)](https://github.com/0xzahed/courier-risk/actions) [![license](https://img.shields.io/npm/l/@0xzahed/courier-risk)](LICENSE)
+
+Delivery-history and order-risk checker for Bangladeshi cash-on-delivery shops.
+Give it a customer's phone number; it normalizes the number, asks the history sources you configure,
+and returns a combined success rate and a `low` / `medium` / `high` / `unknown` risk level.
+
+> **What this is not:** it does **not** ship scrapers and does not log in to courier dashboards.
+> Courier panels have no stable public fraud-check API, and scraping them with merchant credentials is fragile and may breach their terms.
+> You plug in sources you are allowed to use: an official courier API, your own orders database, or a paid aggregator.
+
+- Zero runtime dependencies, Node 18+, ESM and CommonJS, full TypeScript types
+- Phone normalization (`+8801…`, `8801…`, `01…`, Bangla digits)
+- Multiple sources in parallel, per-source timeout, a failing source never breaks the check
+- Configurable thresholds, minimum-orders rule, in-memory cache, batch checking
+
+## Install
+
+```bash
+npm install @0xzahed/courier-risk
+```
+
+## Usage
+
+```ts
+import { checkPhone, customProvider, httpProvider, createMemoryCache } from "@0xzahed/courier-risk";
+
+// 1) Your own orders database
+const ownOrders = customProvider("my-db", async (phone) => {
+  const rows = await db.query("select status from orders where phone = ?", [phone]);
+  return {
+    total: rows.length,
+    delivered: rows.filter((r) => r.status === "delivered").length,
+    cancelled: rows.filter((r) => r.status === "cancelled").length,
+  };
+});
+
+// 2) Any JSON endpoint you are authorized to call
+const courier = httpProvider({
+  name: "my-courier",
+  url: (phone) => `https://api.example.com/customers/${phone}/history`,
+  headers: { authorization: `Bearer ${process.env.COURIER_TOKEN}` },
+  map: (json: any) => ({ total: json.total, delivered: json.delivered, cancelled: json.cancelled }),
+});
+
+const result = await checkPhone("+8801712345678", {
+  providers: [ownOrders, courier],
+  cache: createMemoryCache(), // optional, 10 min TTL
+});
+
+console.log(result.risk);         // "low" | "medium" | "high" | "unknown"
+console.log(result.successRate);  // 0..1 or null
+console.log(result.reasons);      // human-readable explanation
+```
+
+### Batch
+
+```ts
+import { checkMany } from "@0xzahed/courier-risk";
+const rows = await checkMany(["01712345678", "01812345678"], { providers }, 5);
+// [{ input, result?: CheckResult, error?: string }, ...] in input order
+```
+
+## Scoring
+
+| Condition | Risk |
+| --- | --- |
+| no history, or fewer than `minOrders` (default 3) orders | `unknown` |
+| success rate ≥ `thresholds.low` (default 0.85) | `low` |
+| success rate ≥ `thresholds.medium` (default 0.6) | `medium` |
+| otherwise | `high` |
+
+Only successful sources are counted. Failed sources are listed in `result.providers` with an `error`,
+and results with any failed source are not cached.
+
+## API
+
+- `checkPhone(phone, options)` → `CheckResult` (throws `TypeError` for an invalid number or no providers)
+- `checkMany(phones, options, concurrency = 5)`
+- `normalizePhone(input)` → `"01XXXXXXXXX" | null`, `isValidPhone(input)`
+- `httpProvider({ name, url, method?, headers?, body?, map, fetch? })`
+- `customProvider(name, lookupFn)`
+- `createMemoryCache(ttlMs?, maxEntries?)`
+- `scoreRisk(...)`, `DEFAULT_THRESHOLDS`
+
+Options: `providers`, `timeoutMs` (8000), `minOrders` (3), `thresholds`, `cache`.
+
+## Responsible use
+
+A low success rate is a signal, not proof. Use it to ask for advance payment or confirm by phone,
+not to silently reject customers. Store phone numbers only as long as you need them and follow applicable privacy law.
+
+## Contributing
+
+Issues and pull requests are welcome, especially example providers for official courier APIs. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT

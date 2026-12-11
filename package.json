@@ -1,0 +1,62 @@
+{
+  "name": "@0xzahed/courier-risk",
+  "version": "1.0.1",
+  "description": "Provider-agnostic delivery success-rate and order risk checker for Bangladeshi COD shops. Normalizes phone numbers, aggregates courier history, and scores risk.",
+  "license": "MIT",
+  "author": "0xzahed (https://github.com/0xzahed)",
+  "keywords": [
+    "bangladesh",
+    "courier",
+    "fraud",
+    "cod",
+    "cash-on-delivery",
+    "risk",
+    "steadfast",
+    "pathao",
+    "redx",
+    "ecommerce",
+    "typescript"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xzahed/courier-risk.git"
+  },
+  "homepage": "https://github.com/0xzahed/courier-risk#readme",
+  "bugs": {
+    "url": "https://github.com/0xzahed/courier-risk/issues"
+  }
+}
