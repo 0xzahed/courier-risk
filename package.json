@@ -1,20 +1,26 @@
 {
   "name": "@0xzahed/courier-risk",
-  "version": "1.0.1",
-  "description": "Provider-agnostic delivery success-rate and order risk checker for Bangladeshi COD shops. Normalizes phone numbers, aggregates courier history, and scores risk.",
+  "version": "1.0.2",
+  "description": "Check a Bangladeshi customer's courier delivery success rate and COD fraud risk from a phone number. Provider-agnostic: plug in Steadfast, Pathao, RedX or your own API. TypeScript, zero dependencies.",
   "license": "MIT",
   "author": "0xzahed (https://github.com/0xzahed)",
   "keywords": [
     "bangladesh",
+    "bd",
     "courier",
     "fraud",
+    "fraud-check",
+    "fraud-detection",
     "cod",
     "cash-on-delivery",
-    "risk",
+    "delivery-success-rate",
+    "risk-score",
+    "phone-number",
     "steadfast",
     "pathao",
     "redx",
     "ecommerce",
+    "order-risk",
     "typescript"
   ],
   "type": "module",
@@ -31,7 +37,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "llms.txt"
   ],
   "engines": {
     "node": ">=18"

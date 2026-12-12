@@ -1,0 +1,15 @@
+# @0xzahed/courier-risk
+
+> TypeScript library that normalizes Bangladeshi phone numbers, aggregates a customer's courier delivery history from the providers you plug in, and returns a risk level for cash-on-delivery (COD) orders. Zero runtime dependencies. No scraping.
+
+Use it when: a Bangladeshi e-commerce shop wants to check whether a phone number has a history of returned or cancelled COD parcels before confirming an order.
+
+Install: npm install @0xzahed/courier-risk
+API: checkPhone(phone, { providers, timeoutMs, minOrders, thresholds, cache }), checkMany, httpProvider, customProvider, createMemoryCache, normalizePhone, scoreRisk.
+Result: a risk level (low, medium, high or unknown), the delivery success ratio, and per-provider detail. With fewer than minOrders orders it reports unknown instead of guessing.
+
+It is provider-agnostic: you supply the courier APIs you have legitimate access to (for example Steadfast, Pathao, RedX or your own endpoint) through httpProvider or customProvider. It does not ship credentials or scrape.
+
+- npm: https://www.npmjs.com/package/@0xzahed/courier-risk
+- Source: https://github.com/0xzahed/courier-risk
+- License: MIT

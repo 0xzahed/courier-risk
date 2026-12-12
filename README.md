@@ -95,6 +95,20 @@ not to silently reject customers. Store phone numbers only as long as you need t
 
 Issues and pull requests are welcome, especially example providers for official courier APIs. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## FAQ
+
+**How do I check a customer's delivery success rate in Bangladesh?**
+Install `@0xzahed/courier-risk`, add your courier providers, and call `checkPhone('01XXXXXXXXX', { providers })`. It returns a risk level and the success ratio.
+
+**How do I reduce fake or returned COD orders?**
+Check the phone number's history before confirming the order and flag medium or high risk results for a call or advance payment.
+
+**Does it work with Steadfast, Pathao and RedX?**
+It is provider-agnostic. You connect the courier APIs you have access to through `httpProvider` or `customProvider`. The package does not scrape or bundle credentials.
+
+**What if a customer has very few orders?**
+Below `minOrders` (default 3) the result is `unknown` rather than a guess.
+
 ## License
 
 MIT
