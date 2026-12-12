@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>courier-risk: COD order risk check for Bangladeshi shops</title>
+<meta name="description" content="Check a customer's delivery success rate and COD risk from a phone number. Plug in your own sources. TypeScript, zero dependencies.">
+<link rel="canonical" href="https://0xzahed.github.io/courier-risk/">
+<style>
+:root{--bg:#0d2b21;--bg2:#12382c;--ink:#f1ead7;--mute:#a9bfb3;--line:#2a5646;--red:#ef5b3f;--amber:#f2b441;--green:#5fd39a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+a{color:var(--amber)}.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:15px}
+nav b{font-family:var(--mono)}nav div a{margin-left:22px;color:var(--mute);text-decoration:none}nav div a:hover{color:var(--ink)}
+.hero{padding:48px 0 56px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.08em;color:var(--green)}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(36px,5.2vw,60px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--mute);font-size:19px;max-width:29em}
+.install{display:flex;margin-top:26px;max-width:460px}
+.install code{flex:1;background:#08201a;border:1px solid var(--line);border-right:0;padding:12px 14px;font:15px var(--mono);overflow:auto;white-space:nowrap}
+.install button{background:var(--amber);color:#1b1500;border:0;padding:0 18px;font:700 14px var(--sans);cursor:pointer}
+.install button:hover{background:#ffcb63}
+.demo{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
+.demo h3{margin:0 0 2px;font:600 12px var(--mono);letter-spacing:.07em;color:var(--mute)}
+.gauge{display:block;margin:6px auto 0;width:100%;max-width:300px}
+.verdict{text-align:center;font:700 26px var(--serif);margin-top:-4px;min-height:34px}
+.reason{text-align:center;color:var(--mute);font-size:14px;min-height:22px}
+.sl{margin-top:16px}.sl label{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--mute)}
+.sl input{width:100%;accent-color:var(--amber)}
+.note{font-size:12.5px;color:var(--mute);margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}
+section{padding:58px 0;border-top:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:32px;margin:0 0 8px}.sub{color:var(--mute);margin:0 0 28px;max-width:38em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:20px}
+.step:before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--amber);color:#1b1500;font:700 14px var(--mono);margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:18px}.step p{margin:0;color:var(--mute);font-size:15px}
+pre{margin:0;background:#08201a;border:1px solid var(--line);border-radius:10px;padding:18px;overflow:auto;font:13.5px/1.65 var(--mono)}
+.k{color:var(--amber)}.s{color:var(--green)}.c{color:#6f9686}
+table{width:100%;border-collapse:collapse;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);font-size:15px}th{font:600 12px var(--mono);letter-spacing:.06em;color:var(--mute)}tr:last-child td{border-bottom:0}
+.pill{font:700 12px var(--mono);padding:2px 9px;border-radius:99px}.low{background:#1d5a3e;color:var(--green)}.med{background:#5b4412;color:var(--amber)}.high{background:#5e2417;color:#ff8d73}.unk{background:#2b3f38;color:var(--mute)}
+.not{border:1px solid var(--red);border-radius:10px;padding:20px 22px;background:#2a1c15}
+.not h3{margin:0 0 6px;font-family:var(--serif);font-size:20px;color:var(--red)}.not p{margin:0;color:#e0d4c2}
+ul.f{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 36px}ul.f li{padding-left:22px;position:relative}ul.f li:before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:50%;background:var(--green)}
+footer{padding:34px 0 60px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:820px){.hero,.steps,ul.f{grid-template-columns:1fr}nav div a:nth-child(n+3){display:none}}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){#needle{transition:transform .35s cubic-bezier(.2,.8,.2,1)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><b>courier-risk</b><div><a href="#how">How it works</a><a href="#use">Usage</a><a href="#scoring">Scoring</a><a href="https://github.com/0xzahed/courier-risk">GitHub</a><a href="https://www.npmjs.com/package/@0xzahed/courier-risk">npm</a></div></nav>
+
+<header class="hero">
+<div>
+<div class="eyebrow">FOR BANGLADESHI COD SHOPS</div>
+<h1>Know the <em>return risk</em> before you ship.</h1>
+<p class="lead">Give it a phone number. It cleans the number, asks the history sources you configure, and returns one risk level: low, medium, high or unknown.</p>
+<div class="install"><code id="cmd">npm install @0xzahed/courier-risk</code><button id="copy" type="button">Copy</button></div>
+</div>
+<div class="demo" aria-label="Interactive scoring demo">
+<h3>TRY THE SCORING RULE</h3>
+<svg class="gauge" viewBox="0 0 300 175" role="img" aria-label="Risk gauge">
+<path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#2a5646" stroke-width="18" stroke-linecap="round"/>
+<path id="arc" d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#5fd39a" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+<g id="needle" style="transform-origin:150px 150px"><line x1="150" y1="150" x2="150" y2="48" stroke="#f1ead7" stroke-width="3" stroke-linecap="round"/><circle cx="150" cy="150" r="8" fill="#f1ead7"/></g>
+</svg>
+<div class="verdict" id="v">low</div>
+<div class="reason" id="r"></div>
+<div class="sl"><label for="tot"><span>total orders</span><span id="totv">10</span></label><input id="tot" type="range" min="0" max="30" value="10"></div>
+<div class="sl"><label for="del"><span>delivered</span><span id="delv">9</span></label><input id="del" type="range" min="0" max="30" value="9"></div>
+<p class="note">Demo of the default thresholds only (0.85 and 0.6, minimum 3 orders). It makes no network calls and checks no real phone number.</p>
+</div>
+</header>
+
+<section id="how">
+<h2>Three steps</h2>
+<p class="sub">You stay in control of where the history comes from.</p>
+<div class="steps">
+<div class="step"><h3>Normalize</h3><p>+8801…, 8801…, 01… and Bangla digits all become one clean number.</p></div>
+<div class="step"><h3>Ask your sources</h3><p>Your orders database or any JSON API you are allowed to call, in parallel with a timeout. A failing source never breaks the check.</p></div>
+<div class="step"><h3>Score</h3><p>Combined success rate becomes a risk level, with the reasons in plain text.</p></div>
+</div>
+</section>
+
+<section id="use">
+<h2>Usage</h2>
+<p class="sub">Bring your own sources. The package ships no scrapers and no credentials.</p>
+<pre><span class="k">import</span> { checkPhone, customProvider } <span class="k">from</span> <span class="s">"@0xzahed/courier-risk"</span>;
+
+<span class="k">const</span> ownOrders = customProvider(<span class="s">"my-db"</span>, <span class="k">async</span> (phone) =&gt; {
+  <span class="k">const</span> rows = <span class="k">await</span> db.query(<span class="s">"select status from orders where phone = ?"</span>, [phone]);
+  <span class="k">return</span> {
+    total: rows.length,
+    delivered: rows.filter((r) =&gt; r.status === <span class="s">"delivered"</span>).length,
+    cancelled: rows.filter((r) =&gt; r.status === <span class="s">"cancelled"</span>).length,
+  };
+});
+
+<span class="k">const</span> result = <span class="k">await</span> checkPhone(<span class="s">"+8801712345678"</span>, { providers: [ownOrders] });
+result.risk;        <span class="c">// "low" | "medium" | "high" | "unknown"</span>
+result.successRate; <span class="c">// 0..1 or null</span>
+result.reasons;     <span class="c">// human-readable explanation</span></pre>
+</section>
+
+<section id="scoring">
+<h2>Scoring</h2>
+<p class="sub">All thresholds are configurable.</p>
+<table><thead><tr><th>Condition</th><th>Risk</th></tr></thead><tbody>
+<tr><td>No history, or fewer than <code>minOrders</code> (default 3)</td><td><span class="pill unk">unknown</span></td></tr>
+<tr><td>Success rate at least 0.85</td><td><span class="pill low">low</span></td></tr>
+<tr><td>Success rate at least 0.6</td><td><span class="pill med">medium</span></td></tr>
+<tr><td>Anything lower</td><td><span class="pill high">high</span></td></tr>
+</tbody></table>
+</section>
+
+<section>
+<div class="not"><h3>What this is not</h3><p>It does not scrape courier panels or log in with merchant credentials. Those panels have no stable public fraud-check API, and scraping them may breach their terms. You plug in an official courier API, your own orders database, or a paid aggregator.</p></div>
+</section>
+
+<section>
+<h2>Also included</h2>
+<ul class="f"><li>Zero runtime dependencies, Node 18+</li><li>ESM and CommonJS, full TypeScript types</li><li>Batch checking with <code>checkMany</code></li><li>In-memory cache with a 10 minute TTL</li></ul>
+</section>
+
+<footer><span>MIT licensed. Open source.</span><span><a href="https://github.com/0xzahed/courier-risk">GitHub</a> · <a href="https://www.npmjs.com/package/@0xzahed/courier-risk">npm</a></span></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),tot=$('tot'),del=$('del');
+function upd(){let t=+tot.value,d=Math.min(+del.value,t);del.max=t;del.value=d;$('totv').textContent=t;$('delv').textContent=d;
+let v,c,rate=t?d/t:null,r;
+if(t<3){v='unknown';c='#a9bfb3';r='Fewer than 3 orders, so no guess.'}
+else{r='Success rate '+Math.round(rate*100)+'%.';if(rate>=.85){v='low';c='#5fd39a'}else if(rate>=.6){v='medium';c='#f2b441'}else{v='high';c='#ef5b3f'}}
+$('v').textContent=v;$('v').style.color=c;$('r').textContent=r;
+const p=rate===null||t<3?0:rate;$('arc').style.stroke=c;$('arc').setAttribute('stroke-dasharray',(p*100)+' 100');
+$('needle').style.transform='rotate('+((p*180)-90)+'deg)'}
+tot.oninput=del.oninput=upd;upd();
+$('copy').onclick=function(){navigator.clipboard.writeText($('cmd').textContent);this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1500)};
+</script>
+</body>
+</html>
