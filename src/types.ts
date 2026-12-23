@@ -2,6 +2,8 @@ export interface Counts {
   total: number;
   delivered: number;
   cancelled: number;
+  /** Orders still on the way. They are part of `total` but are left out of the success rate. Default 0. */
+  pending?: number;
 }
 
 export interface LookupContext {
@@ -20,6 +22,7 @@ export interface ProviderResult {
   total: number;
   delivered: number;
   cancelled: number;
+  pending: number;
   successRate: number | null;
   error?: string;
 }
@@ -33,16 +36,30 @@ export interface Thresholds {
   medium: number;
 }
 
+/**
+ * Where results are kept between checks. Methods may be synchronous or return a promise, so Redis and similar stores work.
+ * A cache that throws or rejects never breaks a check. Treat the key as opaque: it contains the phone number and the provider names.
+ */
 export interface Cache {
+  get(key: string): CheckResult | null | undefined | Promise<CheckResult | null | undefined>;
+  set(key: string, value: CheckResult): unknown;
+}
+
+/** The synchronous cache returned by `createMemoryCache()`. */
+export interface MemoryCache extends Cache {
   get(key: string): CheckResult | undefined;
   set(key: string, value: CheckResult): void;
 }
 
 export interface CheckOptions {
   providers: Provider[];
-  /** per-provider timeout in ms (default 8000) */
+  /** per-provider timeout in ms, including retries (default 8000) */
   timeoutMs?: number;
-  /** fewer orders than this gives risk "unknown" (default 3) */
+  /** extra attempts when a provider fails with a network error, HTTP 408, 429 or 5xx, or a thrown error (default 0) */
+  retries?: number;
+  /** wait before the first retry in ms, doubled for each further retry (default 200) */
+  retryDelayMs?: number;
+  /** fewer finished orders than this gives risk "unknown" (default 3) */
   minOrders?: number;
   thresholds?: Partial<Thresholds>;
   cache?: Cache;
@@ -54,6 +71,7 @@ export interface CheckResult {
   total: number;
   delivered: number;
   cancelled: number;
+  pending: number;
   successRate: number | null;
   risk: RiskLevel;
   reasons: string[];

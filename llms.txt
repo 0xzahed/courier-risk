@@ -5,8 +5,8 @@
 Use it when: a Bangladeshi e-commerce shop wants to check whether a phone number has a history of returned or cancelled COD parcels before confirming an order.
 
 Install: npm install @0xzahed/courier-risk
-API: checkPhone(phone, { providers, timeoutMs, minOrders, thresholds, cache }), checkMany, httpProvider, customProvider, createMemoryCache, normalizePhone, scoreRisk.
-Result: a risk level (low, medium, high or unknown), the delivery success ratio, and per-provider detail. With fewer than minOrders orders it reports unknown instead of guessing.
+API: checkPhone(phone, { providers, timeoutMs, retries, retryDelayMs, minOrders, thresholds, cache }), checkMany, httpProvider, customProvider, createMemoryCache, normalizePhone, scoreRisk.
+Result: a risk level (low, medium, high or unknown), the delivery success ratio, and per-provider detail. Providers return { total, delivered, cancelled, pending? }; pending orders are left out of the ratio. The cache may be async (Redis). With fewer than minOrders finished orders it reports unknown instead of guessing.
 
 It is provider-agnostic: you supply the courier APIs you have legitimate access to (for example Steadfast, Pathao, RedX or your own endpoint) through httpProvider or customProvider. It does not ship credentials or scrape.
 
