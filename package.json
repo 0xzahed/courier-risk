@@ -1,6 +1,6 @@
 {
   "name": "@0xzahed/courier-risk",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Check a Bangladeshi customer's courier delivery success rate and COD fraud risk from a phone number. Provider-agnostic: plug in Steadfast, Pathao, RedX or your own API. TypeScript, zero dependencies.",
   "license": "MIT",
   "author": "0xzahed (https://github.com/0xzahed)",
@@ -29,16 +29,24 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
+  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
     "LICENSE",
-    "llms.txt"
+    "llms.txt",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=18"
@@ -50,7 +58,8 @@
     "build": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run test:smoke",
+    "test:smoke": "node --test test/dist-smoke.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

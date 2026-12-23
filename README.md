@@ -11,9 +11,10 @@ and returns a combined success rate and a `low` / `medium` / `high` / `unknown` 
 > You plug in sources you are allowed to use: an official courier API, your own orders database, or a paid aggregator.
 
 - Zero runtime dependencies, Node 18+, ESM and CommonJS, full TypeScript types
-- Phone normalization (`+8801…`, `8801…`, `01…`, Bangla digits)
+- Phone normalization (`+8801…`, `008801…`, `8801…`, `01…`, Bangla digits)
 - Multiple sources in parallel, per-source timeout, a failing source never breaks the check
-- Configurable thresholds, minimum-orders rule, in-memory cache, batch checking
+- Optional retries for network errors, HTTP 408, 429 and 5xx
+- Configurable thresholds, minimum-orders rule, memory or async (Redis) cache, batch checking
 
 ## Install
 
@@ -33,6 +34,7 @@ const ownOrders = customProvider("my-db", async (phone) => {
     total: rows.length,
     delivered: rows.filter((r) => r.status === "delivered").length,
     cancelled: rows.filter((r) => r.status === "cancelled").length,
+    pending: rows.filter((r) => r.status === "shipped").length, // optional, not counted in the success rate
   };
 });
 
@@ -40,13 +42,14 @@ const ownOrders = customProvider("my-db", async (phone) => {
 const courier = httpProvider({
   name: "my-courier",
   url: (phone) => `https://api.example.com/customers/${phone}/history`,
-  headers: { authorization: `Bearer ${process.env.COURIER_TOKEN}` },
+  headers: { authorization: `Bearer ${process.env.COURIER_TOKEN}` }, // or a function, for tokens that expire
   map: (json: any) => ({ total: json.total, delivered: json.delivered, cancelled: json.cancelled }),
 });
 
 const result = await checkPhone("+8801712345678", {
   providers: [ownOrders, courier],
   cache: createMemoryCache(), // optional, 10 min TTL
+  retries: 2,                 // optional, off by default
 });
 
 console.log(result.risk);         // "low" | "medium" | "high" | "unknown"
@@ -60,9 +63,26 @@ console.log(result.reasons);      // human-readable explanation
 import { checkMany } from "@0xzahed/courier-risk";
 const rows = await checkMany(["01712345678", "01812345678"], { providers }, 5);
 // [{ input, result?: CheckResult, error?: string }, ...] in input order
+// a number that appears twice is looked up once
 ```
 
+### Redis or another shared cache
+
+`get` and `set` may return promises. If the cache is down, the check still runs.
+
+```ts
+const cache = {
+  get: async (key) => JSON.parse((await redis.get(key)) ?? "null"),
+  set: (key, value) => redis.set(key, JSON.stringify(value), "EX", 600),
+};
+await checkPhone("01712345678", { providers, cache });
+```
+
+The key contains the phone number and the provider names, so give every provider its own name.
+
 ## Scoring
+
+Success rate = delivered / (total - pending). `minOrders` counts finished orders only.
 
 | Condition | Risk |
 | --- | --- |
@@ -84,7 +104,7 @@ and results with any failed source are not cached.
 - `createMemoryCache(ttlMs?, maxEntries?)`
 - `scoreRisk(...)`, `DEFAULT_THRESHOLDS`
 
-Options: `providers`, `timeoutMs` (8000), `minOrders` (3), `thresholds`, `cache`.
+Options: `providers`, `timeoutMs` (8000, for all attempts of one provider together), `retries` (0), `retryDelayMs` (200, doubles each time), `minOrders` (3), `thresholds`, `cache`.
 
 ## Responsible use
 
