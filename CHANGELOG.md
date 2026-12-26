@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 - 2026-12-26
+
+Fixed
+
+- When every provider fails, the reason is "The order history could not be loaded, so this number was not checked." It said "No order history found for this number", as if the customer were new.
+
+Added
+
+- `combine: "largest"` for providers that can hold the same orders. The default is still to add them up, which counts such an order twice.
+
 ## 1.1.0 - 2026-12-23
 
 Fixed
