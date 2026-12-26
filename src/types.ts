@@ -62,6 +62,13 @@ export interface CheckOptions {
   /** fewer finished orders than this gives risk "unknown" (default 3) */
   minOrders?: number;
   thresholds?: Partial<Thresholds>;
+  /**
+   * How the counts of several providers are combined.
+   * "sum" (default) adds them up. Use it when no order can appear in two providers.
+   * "largest" uses only the provider with the most orders. Use it when providers overlap, for example your own database
+   * and the courier that delivered the same orders.
+   */
+  combine?: "sum" | "largest";
   cache?: Cache;
 }
 

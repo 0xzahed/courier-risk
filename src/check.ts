@@ -43,7 +43,13 @@ async function runProvider(p: Provider, phone: string, opts: CheckOptions): Prom
 
 /** Adds up the providers and scores them with the thresholds of this call. */
 function summarize(phone: string, providers: ProviderResult[], opts: CheckOptions): CheckResult {
-  const sum = (key: "total" | "delivered" | "cancelled" | "pending") => providers.reduce((s, p) => s + (p.ok ? (p[key] ?? 0) : 0), 0);
+  const answered = providers.filter((p) => p.ok);
+  const failed = providers.filter((p) => !p.ok);
+  const withOrders = answered.filter((p) => p.total > 0);
+  // on a tie the first provider in the list wins
+  const largest = withOrders.reduce<ProviderResult | undefined>((best, p) => (best && best.total >= p.total ? best : p), undefined);
+  const counted = opts.combine === "largest" ? (largest ? [largest] : []) : answered;
+  const sum = (key: "total" | "delivered" | "cancelled" | "pending") => counted.reduce((s, p) => s + (p[key] ?? 0), 0);
   const total = sum("total");
   const delivered = sum("delivered");
   const pending = sum("pending");
@@ -52,9 +58,9 @@ function summarize(phone: string, providers: ProviderResult[], opts: CheckOption
     medium: opts.thresholds?.medium ?? DEFAULT_THRESHOLDS.medium,
   };
   const scored = scoreRisk(total - pending, delivered, opts.minOrders ?? 3, thresholds);
-  const reasons = [...scored.reasons];
+  const reasons = answered.length ? [...scored.reasons] : ["The order history could not be loaded, so this number was not checked."];
+  if (opts.combine === "largest" && withOrders.length > 1) reasons.push(`Only the orders from ${largest!.name} were counted, because the providers may overlap.`);
   if (pending) reasons.push(`${pending} order(s) still on the way were not counted.`);
-  const failed = providers.filter((p) => !p.ok);
   if (failed.length) reasons.push(`${failed.length} of ${providers.length} provider(s) failed: ${failed.map((f) => f.name).join(", ")}.`);
   return { phone, providers, total, delivered, cancelled: sum("cancelled"), pending, successRate: scored.successRate, risk: scored.risk, reasons };
 }
@@ -64,6 +70,7 @@ export async function checkPhone(phoneInput: string, opts: CheckOptions): Promis
   const phone = normalizePhone(phoneInput);
   if (!phone) throw new TypeError(`Invalid Bangladeshi mobile number: ${JSON.stringify(phoneInput)}`);
   if (!opts.providers?.length) throw new TypeError("At least one provider is required");
+  if (opts.combine !== undefined && opts.combine !== "sum" && opts.combine !== "largest") throw new TypeError('combine must be "sum" or "largest"');
 
   // The history depends on the providers, so they are part of the key. The score does not: it is worked out again
   // on every call, so different thresholds or minOrders can share one cache.

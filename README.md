@@ -91,8 +91,17 @@ Success rate = delivered / (total - pending). `minOrders` counts finished orders
 | success rate ≥ `thresholds.medium` (default 0.6) | `medium` |
 | otherwise | `high` |
 
+### Several providers
+
+By default the counts of all providers are added up. If the same order can be in two of them, for example your own
+database and the courier that delivered it, that order would count twice. Use `combine: "largest"` then: only the provider with the most orders decides the score.
+
+```ts
+await checkPhone("01712345678", { providers: [myShop, courier], combine: "largest" });
+```
+
 Only successful sources are counted. Failed sources are listed in `result.providers` with an `error`,
-and results with any failed source are not cached.
+and results with any failed source are not cached. If every source failed, the risk is `unknown` and the first reason says that the number was not checked.
 
 ## API
 
@@ -104,7 +113,7 @@ and results with any failed source are not cached.
 - `createMemoryCache(ttlMs?, maxEntries?)`
 - `scoreRisk(...)`, `DEFAULT_THRESHOLDS`
 
-Options: `providers`, `timeoutMs` (8000, for all attempts of one provider together), `retries` (0), `retryDelayMs` (200, doubles each time), `minOrders` (3), `thresholds`, `cache`.
+Options: `providers`, `timeoutMs` (8000, for all attempts of one provider together), `retries` (0), `retryDelayMs` (200, doubles each time), `minOrders` (3), `thresholds`, `combine` (`"sum"` or `"largest"`), `cache`.
 
 ## Responsible use
 
